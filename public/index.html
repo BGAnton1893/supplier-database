@@ -238,9 +238,8 @@ function draw(note){const out=$('out');$('exp').hidden=!list.length||!dl;
  const q=withF(raw&&cur||none()),h=search(pool0(),q);for(const id of extra){const s=list.find(x=>x.id===id);if(s&&fits(s)&&!h.some(y=>y.s.id===id))h.push({s,g:7,n:0,k:0})}
  const one=q.places.length===1?q.places[0]:null;
  $('note').textContent=(what(q)?'Searching: '+what(q)+'. ':'')+(note||'');
- if(!h.length){$('sum').textContent=q.places.length===1&&!q.words.length?'No '+(q.services.length===1?SV[q.services[0]][0].toLowerCase().replace('dmc','DMC'):'suppliers')+' in '+pName(q.places[0])+' yet':'No exact matches';let x='';
-  if(q.places.length&&q.services.length){const here=search(list,{places:q.places,services:[],words:[]}),d=here.filter(y=>(y.s.services||[]).includes('dmc'));const r=d.length?d:here;if(r.length)x=`<div class="grp"><h2>${d.length?'DMCs in this destination who may help':'Other suppliers in this destination'}</h2>${r.slice(0,20).map(y=>row(y.s)).join('')}</div>`}
-  out.innerHTML=x?HD+x:'';return}
+ if(!h.length){$('sum').textContent='Found 0 · '+(q.places.length===1&&!q.words.length?'no '+(q.services.length===1?SV[q.services[0]][0].toLowerCase().replace('dmc','DMC'):'suppliers')+' in '+pName(q.places[0])+' yet':'no exact matches');
+  out.innerHTML='';return}
  $('sum').textContent='Found '+plur(h.length);
  const names=one?.city?['In '+pName(one),'Across '+cName(one.c),'Elsewhere in '+cName(one.c),'Region-wide or worldwide']:one?[REG[one.c]?'Whole region: '+cName(one.c):one.c==='WW'?'Worldwide':'',REG[one.c]?'Countries in this region':cName(one.c),'','Region-wide or worldwide']:q.places.length?['In the city','In the country','Elsewhere in these countries','Region-wide or worldwide']:['','Matches','',''];
  names.push('Coverage not listed','Mentioned in the notes','Other matches without “'+q.words.join(' ')+'”','Found by meaning');
@@ -248,7 +247,7 @@ function draw(note){const out=$('out');$('exp').hidden=!list.length||!dl;
  const miss=q.words.filter(w=>!h.some(y=>hasWord(y.s,w)));if(miss.length&&!extra.length)$('note').textContent+=' None of these cards mention “'+miss.join(' ')+'”.';
  out.innerHTML=HD+x+more(h.length)}
 const more=n=>n>limit?`<p><button data-more>Show more (${n-limit})</button></p>`:'';
-function quick(){const c={};for(const s of list)for(const x of s.services||[])c[x]=(c[x]||0)+1;$('quick').innerHTML=Object.entries(c).filter(([k])=>SV[k]&&k!=='other').sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" data-sv="${k}" aria-pressed="${fT===k}">${esc(SV[k][0])} ${n}</button>`).join('')}
+function quick(){const c={};for(const s of list)if(!fC||placeRank(idx(s),{c:fC})!==null)for(const x of s.services||[])c[x]=(c[x]||0)+1;if(fT&&!c[fT])c[fT]=0;$('quick').innerHTML=Object.entries(c).filter(([k])=>SV[k]&&k!=='other').sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" data-sv="${k}" aria-pressed="${fT===k}">${esc(SV[k][0])} ${n}</button>`).join('')}
 
 let fC='',fT='';const none=()=>({places:[],services:[],words:[],raw:[]});
 // an unfinished country name still works while typing
@@ -402,7 +401,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if('add' in d||b.id==='add')importer();else if(d.edit)edit(d.edit);else if('more' in d){limit+=100;draw()}
  else if(d.sv){fT=fT===d.sv?'':d.sv;limit=300;quick();draw()}
  else if(d.star){const s=list.find(x=>x.id===d.star);if(s)put({...s,star:!s.star},s.id).catch(x=>toast(saveErr(x)))}});
-$('fc').onchange=()=>{fC=$('fc').value;limit=300;draw()};$('clr').onclick=()=>{fC=fT='';$('q').value='';$('fc').value='';forced=null;quick();local()};
+$('fc').onchange=()=>{fC=$('fc').value;limit=300;quick();draw()};$('clr').onclick=()=>{fC=fT='';$('q').value='';$('fc').value='';forced=null;quick();local()};
 $('one').onclick=()=>edit();$('dx').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{ctl?.abort();$('body').innerHTML=''};
 // Clicking outside does not close the dialog, so edits are not lost
 $('exp').onclick=async()=>{const c=s=>{s=String(s??'');if(/^[=@\t]|^[+-](?![\d\s()-]+$)/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const t='\ufeff'+[['Name','Services','Coverage','Contact','Email','Phone','Website','Terms','Notes'],...list.map(s=>[s.name,(s.services||[]).map(x=>SV[x]?.[0]||x).join(', '),geoText(s.places).replace(/\n/g,'; '),s.contact,s.email,s.phone,s.site,s.terms,s.notes])].map(r=>r.map(c).join(',')).join('\r\n');
