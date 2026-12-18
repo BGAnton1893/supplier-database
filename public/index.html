@@ -175,9 +175,8 @@ function parse(q,strict){const t=norm(q).split(' ').filter(Boolean),used=t.map((
  r.places=r.places.filter(p=>p.city||!r.places.some(x=>x.city&&x.c===p.c));return r}
 // 0 city, 1 whole country, 2 other cities in the country, 3 region/worldwide, null none
 function placeRank(s,p){let b=null;const set=n=>{if(b===null||n<b)b=n};for(const x of s.places||[]){const cs=x.cities||[];
- if(p.c==='WW'){if(x.c==='WW')set(0)}else if(REG[p.c]){if(x.c===p.c)set(0);else if(REG[p.c][1].has(x.c))set(1);else if(x.c==='WW')set(3)}
- else if(x.c===p.c){if(!p.city)set(1);else if(cs.some(y=>norm(canon(x.c,y))===norm(canon(p.c,p.city))))set(0);else set(cs.length&&!x.whole?2:1)}
- else if(x.c==='WW'||REG[x.c]?.[1].has(p.c))set(3)}return b}
+ if(p.c==='WW'){if(x.c==='WW')set(0)}else if(REG[p.c]){if(x.c===p.c)set(0);else if(REG[p.c][1].has(x.c))set(1)}
+ else if(x.c===p.c){if(!p.city)set(1);else if(cs.some(y=>norm(canon(x.c,y))===norm(canon(p.c,p.city))))set(0);else set(cs.length&&!x.whole?2:1)}}return b}
 const root=w=>cyr(w)?base(w):w.length>4?w.replace(/(ies|es|s)$/,''):w;
 // Everything on a card is searchable; text is indexed once per card
 const IDX=new WeakMap();function idx(s){let x=IDX.get(s);if(x)return x;const pl=s.places||[];
@@ -188,7 +187,7 @@ function wordRank(s,w){const x=idx(s),r=root(w),c=cyr(w)?3:2;if(x.t.some(y=>y===
 const hasWord=(s,w)=>wordRank(s,w)>0;
 // Groups: 0-3 by place, 4 no coverage listed, 5 service only mentioned in the text, 6 some keywords missing
 function search(list,q){let hits=[];for(const s of list){const x=idx(s);let g=1,n=0;
- if(q.places.length){const r=q.places.map(p=>placeRank(x,p)).filter(y=>y!==null);if(r.length){g=Math.min(...r);n+=r.length*10}else if(!x.places.length&&(q.services.length||q.words.length))g=4;else continue}
+ if(q.places.length){const r=q.places.map(p=>placeRank(x,p)).filter(y=>y!==null);if(r.length){g=Math.min(...r);n+=r.length*10}else continue}
  const k=q.words.filter(w=>hasWord(s,w)).length;
  // a worldwide company is not an answer to a bare place name
  if(g===3&&!q.services.length&&!k&&!x.places.some(y=>y.c!=='WW'))continue;
