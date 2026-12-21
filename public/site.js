@@ -104,3 +104,19 @@
   const upd2 = () => home.classList.toggle('on', top.getBoundingClientRect().bottom < 0);
   addEventListener('scroll', () => { upd(); upd2() }, { passive: true }); addEventListener('resize', upd); upd(); upd2();
 })();
+
+// auto-update: when the app or tab comes back, load a newer version of the site if there is one
+(() => {
+  const hash = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h };
+  let mine = null, busy = false;
+  const page = () => fetch(location.pathname, { cache: 'no-store' }).then(r => r.ok ? r.text() : null).catch(() => null);
+  page().then(t => { if (t) mine = hash(t) });
+  const check = async () => {
+    if (busy || mine === null || document.visibilityState !== 'visible') return;
+    if (document.querySelector('dialog[open]')) return;
+    busy = true; const t = await page(); busy = false;
+    if (t && hash(t) !== mine && !document.querySelector('dialog[open]')) location.reload();
+  };
+  document.addEventListener('visibilitychange', check); addEventListener('focus', check); addEventListener('pageshow', check);
+  setInterval(check, 10 * 60 * 1000);
+})();
