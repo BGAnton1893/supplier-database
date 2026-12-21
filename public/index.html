@@ -26,6 +26,7 @@ a{color:var(--link);overflow-wrap:anywhere}[hidden]{display:none!important}
 <style>
 .top{background:var(--band);color:#fff;padding-block:0 30px}
 .top{padding-top:env(safe-area-inset-top)}
+.bar h1::before,#gf h2::before{display:none!important}
 @media(max-width:560px){#quick{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 2*max(16px,3vw));margin-inline:calc(-1*max(16px,3vw));padding-inline:max(16px,3vw)}#quick::-webkit-scrollbar{display:none}#quick button{flex:none;white-space:nowrap}.flt label{width:100%}.flt select{flex:1;max-width:none}}
 .bar{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding-bottom:20px}
 .bar h1{font-size:clamp(30px,5vw,44px);padding-top:30px;position:relative}
