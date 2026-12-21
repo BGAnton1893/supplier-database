@@ -249,7 +249,7 @@ function draw(note){const out=$('out');$('exp').hidden=!list.length||!dl;
  const miss=q.words.filter(w=>!h.some(y=>hasWord(y.s,w)));if(miss.length&&!extra.length)$('note').textContent+=' None of these cards mention “'+miss.join(' ')+'”.';
  out.innerHTML=HD+x+more(h.length)}
 const more=n=>n>limit?`<p><button data-more>Show more (${n-limit})</button></p>`:'';
-function quick(){const c={};for(const s of list)if(!fC||placeRank(idx(s),{c:fC})!==null)for(const x of s.services||[])c[x]=(c[x]||0)+1;if(fT&&!c[fT])c[fT]=0;$('quick').innerHTML=Object.entries(c).filter(([k])=>SV[k]&&k!=='other').sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" data-sv="${k}" aria-pressed="${fT===k}">${esc(SV[k][0])} ${n}</button>`).join('')}
+function quick(){const c={};for(const s of list)if(!fC||placeRank(idx(s),{c:fC})!==null)for(const x of s.services||[])c[x]=(c[x]||0)+1;if(fT&&!c[fT])c[fT]=0;$('quick').innerHTML=Object.entries(c).filter(([k])=>SV[k]&&k!=='other').sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<button type="button" data-sv="${k}" aria-pressed="${fT===k}">${esc(SV[k][0])}: ${n}</button>`).join('')}
 
 let fC='',fT='';const none=()=>({places:[],services:[],words:[],raw:[]});
 // an unfinished country name still works while typing
