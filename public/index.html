@@ -98,10 +98,10 @@ dialog::backdrop{background:#0b151bb3}
 <script src="site.js"></script>
 <script id="logic">
 // Search logic, no DOM
-const SV={transport:['Transport & transfers','transfer transport chauffeur driver limousin limo =car =cars minivan =van =vans =bus coach sprinter трансфер транспорт водител шофер лимузин =авто машин минивэн автобус перевоз возит возят traslado chofer'],
+const SV={transport:['Transportation','transfer transport chauffeur driver limousin limo =car =cars minivan =van =vans =bus coach sprinter трансфер транспорт водител шофер лимузин =авто машин минивэн автобус перевоз возит возят traslado chofer'],
 rental:['Car rental','car_rental rent_car rent_a_car прокат_авто прокат_машин аренда_авто аренда_машин car_hire'],
 dmc:['DMC','=dmc ground_handler принимающ туроператор tour_operator destination_management =dmcs'],
-guide:['Guides & tours','guide =гид =гида =гиды =гидов =гидом экскурс excursion =tour =tours sightseeing'],
+guide:['Guides','guide =гид =гида =гиды =гидов =гидом экскурс excursion =tour =tours sightseeing =ski лыж горнолыж instructor инструктор'],
 hotel:['Hotels','hotel отел гостиниц resort'],
 villa:['Villas & chalets','=villa =villas вилл chalet шале apartment апартамент'],
 airport:['Airport VIP services','fast_track meet_greet meet_and_greet meet_assist meet_and_assist vip_lounge vip_terminal vip_airport airport_vip фаст_трек вип_зал vip_зал вип_аэропорт vip_аэропорт'],
@@ -109,17 +109,15 @@ jet:['Private aviation','private_jet =jet =jets частн_самолет биз
 heli:['Helicopters','helicopter вертолет вертолёт =heli'],
 yacht:['Yachts & boats','yacht яхт boat катер лодк catamaran катамаран'],
 cruise:['Cruises','cruis круиз ocean_liner expedition_ship лайнер'],
-food:['Restaurants & catering','restaurant ресторан catering кейтер =chef повар'],
+food:['Restaurants','restaurant ресторан catering кейтер =chef повар'],
 event:['Events & tickets','event ивент мероприят wedding свадьб свадеб ticket билет concert концерт'],
 security:['Security','security охран bodyguard телохран безопасност'],
-wellness:['Medical & wellness','wellness =spa =спа medical медицин clinic клиник'],
-ski:['Ski & instructors','=ski лыж горнолыж instructor инструктор'],
+wellness:['Wellness','wellness =spa =спа medical медицин clinic клиник'],
 photo:['Photo & video','photograph фотограф videograph видеограф'],
 rail:['Trains','=train =trains =rail railway поезд =жд'],
 flower:['Flower Shops','flower florist floral bouquet flowershop цветы цветоч цветов =цветок букет флорист'],
 shop:['Fashion & shopping','shopping шопинг stylist стилист fashion =мода jewel ювелир outlet'],
-concierge:['Concierge','concierge консьерж'],
-kids:['Childcare','nanny babysit =няня =няни =няню =нянь'],
+concierge:['Concierge','concierge консьерж nanny babysit childcare =няня =няни =няню =нянь'],
 other:['Other','']};
 const ISO='AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GR GT GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PF PG PH PK PL PR PT PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SV SY SZ TC TD TG TH TJ TM TN TO TR TT TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XK YE ZA ZM ZW BL MF GP MQ AW CW SX KY BM GL FO GI IM JE GG AI MS KN BF GQ GW KP KI NR TV MH PW CK NU'.split(' ');
 const EUR=new Set('AD AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA VA XK'.split(' '));
