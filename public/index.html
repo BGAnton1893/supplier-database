@@ -215,7 +215,7 @@ function geoParse(txt){const out=[],bad=[];const put=(c,city,whole)=>{let x=out.
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plur=n=>n+(n===1?' supplier':' suppliers');
-let db=null,sample=null,dl=null,list=[],ready=false,cur=null,limit=300,seq=0,ctl=null,drafts=[];
+let db=null,sample=null,dl=null,list=[],ready=false,cur=null,limit=50,seq=0,ctl=null,drafts=[];
 const ERR={not_granted:'Your account is not on the team list, so Claude is not available.',rate_limited:'Claude is busy or the usage limit was reached. Try again later.',bad_key:'Claude is not connected: the administrator needs to check the API key.',upstream_error:'Claude did not answer. Try again in a minute.',session_expired:'Your session has ended. Sign out and sign in again.',invalid_json:'The answer could not be read. Try again, or split the material into parts.',image_rejected:'This image could not be used. Try another file.',refused:'Claude could not process this material.'};
 const why=e=>ERR[e?.code]||e?.say||'Something went wrong. Try again.';
 let tt;function toast(m,act,fn){const t=$('toast');t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?9000:4500)}
@@ -264,7 +264,7 @@ function countries(){const n={};for(const s of list)for(const c of new Set(idx(s
 // reads the query; if that finds nothing, looks for the same letters on the cards
 function understand(v){const q=complete(parse(v));if(search(list,q).length)return q;const w=norm(v).split(' ').filter(Boolean),p={places:[],services:[],words:w,raw:[]};return w.length&&search(list,p).some(h=>h.k===w.length)?p:q}
 KNOWN=w=>list.some(s=>hasWord(s,w));
-function local(){seq++;extra=[];limit=300;cur=understand($('q').value);if(cur.places.length&&fC){fC='';$('fc').value=''}if(cur.services.length&&fT){fT='';quick()}draw(sample?'Press Search for a wider look with Claude.':'')}
+function local(){seq++;extra=[];limit=50;cur=understand($('q').value);if(cur.places.length&&fC){fC='';$('fc').value=''}if(cur.services.length&&fT){fT='';quick()}draw(sample?'Press Search for a wider look with Claude.':'')}
 $('q').oninput=()=>{forced=null;local()};
 let forced=null,extra=[];
 $('ask').onsubmit=async e=>{e.preventDefault();if(!list.length)return;local();const q=cur,raw=$('q').value.trim();if(!raw||!sample)return;
@@ -402,10 +402,10 @@ function review(msg,stopped,same){const fresh=drafts.filter(d=>!dup(d.s)).length
   $('rs').disabled=true;let n=0;try{for(const [el,s] of all){const o=el.querySelector('[data-sep]')?.checked?null:dup(s);await put(o?merge(o,s,drafts[el.dataset.d]?.soft):s,o?.id);el.remove();n++;$('rs').textContent=`Saving ${n} of ${all.length}`}$('dlg').close();toast('Saved '+plur(n))}catch(e){$('re').textContent=`Saved ${n} of ${all.length}. `+saveErr(e);$('rs').disabled=false;$('rs').textContent='Save the rest'}}}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('add' in d||b.id==='add')importer();else if(d.edit)edit(d.edit);else if('more' in d){limit+=100;draw()}
- else if(d.sv){fT=fT===d.sv?'':d.sv;limit=300;quick();draw()}
+ if('add' in d||b.id==='add')importer();else if(d.edit)edit(d.edit);else if('more' in d){limit+=50;draw()}
+ else if(d.sv){fT=fT===d.sv?'':d.sv;limit=50;quick();draw()}
  else if(d.star){if(document.body.classList.contains('viewer'))return;const s=list.find(x=>x.id===d.star);if(s)put({...s,star:!s.star},s.id).catch(x=>toast(saveErr(x)))}});
-$('fc').onchange=()=>{fC=$('fc').value;limit=300;quick();draw()};$('clr').onclick=()=>{fC=fT='';$('q').value='';$('fc').value='';forced=null;quick();local()};
+$('fc').onchange=()=>{fC=$('fc').value;limit=50;quick();draw()};$('clr').onclick=()=>{fC=fT='';$('q').value='';$('fc').value='';forced=null;quick();local()};
 $('one').onclick=()=>edit();$('dx').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{ctl?.abort();$('body').innerHTML=''};
 // Clicking outside does not close the dialog, so edits are not lost
 $('exp').onclick=async()=>{const c=s=>{s=String(s??'');if(/^[=@\t]|^[+-](?![\d\s()-]+$)/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const t='\ufeff'+[['Name','Services','Coverage','Contact','Email','Phone','Website','Terms','Notes'],...list.map(s=>[s.name,(s.services||[]).map(x=>SV[x]?.[0]||x).join(', '),geoText(s.places).replace(/\n/g,'; '),s.contact,s.email,s.phone,s.site,s.terms,s.notes])].map(r=>r.map(c).join(',')).join('\r\n');
