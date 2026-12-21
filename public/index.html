@@ -83,7 +83,7 @@ dialog::backdrop{background:#0b151bb3}
 #drop{border:2px dashed var(--line);padding:16px;margin-block:12px}#drop.on{border-color:#e3120b}#drop input{border:0;padding:4px 0}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.f label{display:block;font-weight:500;font-size:15px}.f label>input,.f label>textarea{margin-top:4px;font-weight:400}.f .all{grid-column:1/-1}
-.f small{color:var(--mut);font-weight:400;font-size:14px}.ck{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.f small{color:var(--mut);font-weight:400;font-size:14px}.addgeo{display:block;width:100%;margin-top:8px;height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:15px}.ck{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ck label{display:flex;align-items:center;gap:6px;font-weight:400;border:1px solid var(--line);border-radius:4px;padding:0 10px;min-height:40px}.ck input{width:18px;min-height:18px;height:18px;margin:0;accent-color:#c90f08}.ck label:has(:checked){background:var(--pale);border-color:var(--ink)}
 .dr{border-bottom:1px solid var(--line);padding-block:6px}.dr summary{cursor:pointer;padding:10px 0}.dr summary b{font-size:17px}.dr .f{padding:8px 0 16px}
 .warn{color:var(--red)}
@@ -163,6 +163,8 @@ for(const [c,v] of Object.entries(CT))for(const row of v.split(';')){const a=row
 const canon=(c,city)=>CANON[c+norm(city)]||String(city).trim();
 const cName=c=>REG[c]?REG[c][0]:c==='WW'?'Worldwide':(DN.en?DN.en.of(c):c);
 const cityName=(c,x)=>x;
+let GEOOPTS='';const hx=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');const geoOpts=()=>GEOOPTS||(GEOOPTS='<option value="">+ Add country or region</option><optgroup label="Regions">'+['WW',...Object.keys(REG)].map(c=>`<option value="${c}">${hx(cName(c))}</option>`).join('')+'</optgroup><optgroup label="Countries">'+[...new Set(ISO)].map(c=>[c,cName(c)]).filter(([c,n])=>n&&n!==c).sort((a,b)=>a[1].localeCompare(b[1],'en')).map(([c,n])=>`<option value="${c}">${hx(n)}</option>`).join('')+'</optgroup>');
+if(typeof document!=='undefined')document.addEventListener('change',e=>{const el=e.target;if(!el.classList?.contains('addgeo')||!el.value)return;const t=document.getElementById(el.dataset.geo),n=cName(el.value);el.value='';if(!t)return;const lines=t.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.some(x=>x.split(':')[0].trim().toLowerCase()===n.toLowerCase()))lines.push(n);t.value=lines.join('\n');t.dispatchEvent(new Event('input',{bubbles:true}))});
 function geo(words){const n=words.join(' ');if(GEO.has(n))return GEO.get(n);
  let acc=[''];for(const w of words){const f=forms(w).slice(0,8);acc=acc.flatMap(a=>f.map(x=>a?a+' '+x:x));if(acc.length>400)break}
  for(const k of acc)if(STEM.has(k))return STEM.get(k);return null}
@@ -292,7 +294,7 @@ ${cards||'(none)'}`,{modelTier:'quick'});
 const blank=()=>({name:'',services:[],places:[],contact:'',email:'',phone:'',site:'',terms:'',notes:''});
 function form(s,i){const f=(k,l,t='text',x='')=>`<label>${l}<input id="f${i}-${k}" data-k="${k}" type="${t}" value="${esc(s[k])}" ${x}></label>`;
  return `<div class="f" data-form="${i}"><div class="all">${f('name','Name')}</div><div class="all"><b>Services</b><div class="ck">${Object.entries(SV).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${s.services.includes(k)?'checked':''}>${esc(v[0])}</label>`).join('')}</div></div>
-<label class="all">Coverage <small>one country or region per line. “Austria” means the whole country, “Austria: Vienna, Salzburg” only those cities. “Europe” and “Worldwide” also work. Leave empty if unknown.</small><textarea id="f${i}-geo" data-k="geo" rows="3">${esc(geoText(s.places))}</textarea></label>
+<label class="all">Coverage <small>pick from the list below, one per line. To limit to cities, write “Austria: Vienna, Salzburg”. Leave empty if unknown.</small><textarea id="f${i}-geo" data-k="geo" rows="3">${esc(geoText(s.places))}</textarea><select class="addgeo" data-geo="f${i}-geo" aria-label="Add country or region">${geoOpts()}</select></label>
 <label class="all">Contacts <small>one person per line</small><textarea id="f${i}-contact" data-k="contact" rows="2">${esc(s.contact)}</textarea></label>${f('email','Email')}${f('phone','Phone')}${f('site','Website')}
 <label class="all">Terms <small>rates, commission, payment</small><textarea id="f${i}-terms" data-k="terms" rows="2">${esc(s.terms)}</textarea></label><label class="all">Notes <small>fleet, languages, past experience</small><textarea id="f${i}-notes" data-k="notes" rows="3">${esc(s.notes)}</textarea></label></div>`}
 function read(i){const el=document.querySelector(`[data-form="${i}"]`),s={};el.querySelectorAll('[data-k]').forEach(x=>s[x.dataset.k]=x.value.trim());const g=geoParse(s.geo);delete s.geo;s.places=g.places;s.services=[...el.querySelectorAll('.ck input:checked')].map(x=>x.value);
