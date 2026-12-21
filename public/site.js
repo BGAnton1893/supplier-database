@@ -9,6 +9,7 @@
     const { data, error } = await sb.rpc('is_member');
     if (error) { msg('The database did not answer. Check that the setup steps are finished, then reload.'); return false }
     if (data !== true) { msg('This email is not on the team list yet. Ask your administrator to add it.'); await sb.auth.signOut(); return false }
+    const adm = await sb.rpc('is_admin'); document.body.classList.toggle('viewer', adm.data !== true);
     gate.hidden = true; document.getElementById('acct').hidden = false; letIn(); return true;
   };
   if (!sb) msg('Not connected yet: fill in config.js and upload the site again.');
@@ -87,4 +88,15 @@
   // Claude switches on by itself once its key is saved in Supabase
   const ready = inside.then(() => fetch(sb.functionsUrl ? String(sb.functionsUrl).replace(/\/$/, '') + '/claude' : C.url + '/functions/v1/claude')).then(r => r.ok ? r.json() : {}).then(r => r.ready === true, () => false);
   window.claude = { use: n => n === 'sample' ? ready.then(y => y ? sample : null) : inside.then(() => ({ db, downloads })[n] || null) };
+})();
+
+// bird-home: the logo takes you back to the start and follows on the left on wide screens
+(() => {
+  const bird = document.querySelector('.bird'), top = document.querySelector('.top'); if (!bird || !top) return;
+  bird.setAttribute('role', 'link'); bird.tabIndex = 0; bird.setAttribute('aria-label', 'Back to start');
+  const go = () => { document.getElementById('clr')?.click(); window.scrollTo({ top: 0, behavior: 'smooth' }) };
+  bird.addEventListener('click', go);
+  bird.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } });
+  const upd = () => { const r = bird.getBoundingClientRect(); bird.classList.toggle('dark', getComputedStyle(bird).position === 'fixed' && r.top + r.height / 2 > top.getBoundingClientRect().bottom) };
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
 })();
