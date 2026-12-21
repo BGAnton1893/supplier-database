@@ -98,5 +98,9 @@
   bird.addEventListener('click', go);
   bird.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } });
   const upd = () => { const r = bird.getBoundingClientRect(); bird.classList.toggle('dark', getComputedStyle(bird).position === 'fixed' && r.top + r.height / 2 > top.getBoundingClientRect().bottom) };
-  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  const home = document.createElement('button'); home.id = 'home'; home.type = 'button'; home.setAttribute('aria-label', 'Back to start');
+  home.innerHTML = bird.outerHTML.replace(/class="bird"/, '').replace(/ role="[^"]*"| tabindex="[^"]*"| aria-label="[^"]*"/g, '') ; home.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+  home.addEventListener('click', go); document.body.appendChild(home);
+  const upd2 = () => home.classList.toggle('on', top.getBoundingClientRect().bottom < 0);
+  addEventListener('scroll', () => { upd(); upd2() }, { passive: true }); addEventListener('resize', upd); upd(); upd2();
 })();
